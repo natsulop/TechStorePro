@@ -1,7 +1,7 @@
 import { useState, useContext } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { CartContext } from "../context/CartContext";
-import { AuthContext } from "../context/AuthContext";
+import { CartContext } from "../context/CartContext.jsx";
+import { AuthContext } from "../context/AuthContext.jsx";
 
 const enlaces = [
   { ruta: "/", texto: "Inicio" },
@@ -12,7 +12,7 @@ const enlaces = [
 
 function Navbar() {
   const { items } = useContext(CartContext);
-  const { usuario, logout } = useContext(AuthContext);
+  const { usuario, rol, logout } = useContext(AuthContext);
   const [abierto, setAbierto] = useState(false);
   const unidades = items.reduce((suma, item) => suma + item.cantidad, 0);
 
@@ -51,18 +51,23 @@ function Navbar() {
           >
             Carrito ( {unidades} )
           </Link>
-
           {usuario ? (
             <div className="hidden md:flex items-center gap-4">
+              {rol === "admin" && (
+                <Link
+                  to="/admin"
+                  className="text-sm font-medium text-gray-700 hover:text-ink transition-colors"
+                >
+                  Administración
+                </Link>
+              )}
               <Link
                 to="/cuenta"
                 className="text-sm font-medium text-gray-700 hover:text-ink transition-colors"
               >
                 Mi cuenta
               </Link>
-
               <span className="text-sm font-semibold">Hola, {usuario}</span>
-
               <button
                 onClick={logout}
                 className="text-sm text-gray-700 underline hover:text-ink transition-colors"
@@ -147,6 +152,15 @@ function Navbar() {
             >
               {usuario ? (
                 <div className="flex flex-col gap-5">
+                  {rol === "admin" && (
+                    <Link
+                      to="/admin"
+                      onClick={cerrar}
+                      className="font-display font-semibold text-3xl tracking-tight text-gray-500"
+                    >
+                      Administración
+                    </Link>
+                  )}
                   <Link
                     to="/cuenta"
                     onClick={cerrar}

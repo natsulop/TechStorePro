@@ -2,16 +2,17 @@ import { useContext } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext.jsx";
 
-// Devuelve una función para GUARDAR cambios en el backend (método PUT) con el token de la sesión.
-// Si el token venció, cierra la sesión y manda a ingresar, igual que useApi.
+// Devuelve una funcion para GUARDAR cambios en el backend (put por defecto , o el metodo que se indica)
+// con el token de la sesion 
+// si el token vencio. cierra la sesion y manda a ingresar, igual que useApi
 function useEnviar() {
   const { logout } = useContext(AuthContext);
   const navegar = useNavigate();
   const ubicacion = useLocation();
 
-  async function enviar(ruta, cuerpo) {
+  async function enviar(ruta, cuerpo, metodo = "PUT") {
     const respuesta = await fetch("http://localhost:3000" + ruta, {
-      method: "PUT",
+      method: metodo,
       headers: {
         "Content-Type": "application/json",
         Authorization: "Bearer " + localStorage.getItem("token"),
@@ -19,7 +20,11 @@ function useEnviar() {
       body: JSON.stringify(cuerpo),
     });
 
-    if (respuesta.status === 401 || respuesta.status === 403) {
+    const datos = await respuesta.json();
+    // 401 o 403: la sesion no sirve. pero un 403 de "rol" es otra cosa: la sesion esta bien pero falta permiso
+
+    if (respuesta.status === 401 || (respuesta.status === 403 && 
+      !/rol/.test(datos.error))) {
       logout();
       navegar("/login", {
         state: {
@@ -30,7 +35,7 @@ function useEnviar() {
       return null;
     }
 
-    const datos = await respuesta.json();
+    
     return { ok: respuesta.ok, datos };
   }
 

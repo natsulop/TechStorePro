@@ -23,13 +23,18 @@ function useApi(ruta) {
                 });
 
                 // 401: no hay token. 403: el token ya no sirve (venció o está mal).
-                // Se cierra la sesión y se manda a ingresar, para volver después a
-                // esta misma página.
+                // ... o la sesion esta bien pero falta el permiso ( el rol).   En ese caso no se cierra nada 
+                // se cierra la sesion y se manda a ingresar, para volver despues a esta misma pagina 
                 if (respuesta.status === 401 || respuesta.status === 403) {
+                    const cuerpo = await respuesta.json();
+                    if (respuesta.status === 403 && /rol/.test(cuerpo.error)){
+                        setError("No tienes permiso para ver esto.");
+                        return;
+                    }
                     logout();
-                    navigate("/login", {
+                    Navegar("/login", {
                         state: {
-                            aviso: "Tu sesión terminó. Ingresa de nuevo para continuar",
+                            aviso: "Tu sesion termino. Ingresa de nuevo para continuar ",
                             desde: ubicacion.pathname,
                         },
                     });
